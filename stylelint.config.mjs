@@ -30,8 +30,10 @@ export default {
 
       // ─── STRING QUOTES — enforce double quotes in SCSS
       // e.g. content: "hello" not content: 'hello'
-      // Note: string-quotes was removed in Stylelint v16, now lives in @stylistic/stylelint-plugin
-      "@stylistic/string-quotes": "double",
+      // Note: string-quotes was removed in Stylelint v16, now lives in @stylistic/stylelint-plugin.
+      // From plugin v6 each syntax has its own namespace: SCSS files are read only by
+      // the "@stylistic/scss/" copy of a rule, the bare name refuses them.
+      "@stylistic/scss/string-quotes": "double",
 
       // ─── SELECTORS ──────────────────────────────────────────────────────────
       // Enforce BEM-style or hyphenated lowercase class names
