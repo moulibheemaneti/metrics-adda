@@ -31,6 +31,15 @@ jobs:
            with:
               bun-version: latest
 
+         # `bunx semantic-release` runs on Node, not Bun: its bin starts with
+         # `#!/usr/bin/env node`, and bunx hands such scripts to the Node on
+         # PATH. The runner's own Node lags behind (24.x), while semantic-release
+         # 26 needs >= 26.13, so put the current LTS first on PATH.
+         - name: Setup Node
+           uses: actions/setup-node@v6
+           with:
+              node-version: lts/*
+
          - name: Restore dependencies cache
            id: cache
            uses: actions/cache@v6
