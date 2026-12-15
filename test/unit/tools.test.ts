@@ -65,6 +65,24 @@ describe("registry and copy agree", () => {
       }
    })
 
+   /// Keywords are what the header search finds a tool by when the visitor
+   /// doesn't know its name, so a tool shipped without any is a tool that
+   /// search can only find by name. Lowercase and trimmed because they are
+   /// matched as typed; duplicates would only be noise in review.
+   it("gives every tool search keywords", () => {
+      for (const tool of TOOLS) {
+         const { keywords } = COPY.tools[tool.key]
+
+         expect(keywords.length, `${tool.key} has no keywords`).toBeGreaterThan(0)
+         expect(new Set(keywords).size, `${tool.key} repeats a keyword`).toBe(keywords.length)
+
+         for (const keyword of keywords) {
+            expect(keyword, `${tool.key}: "${keyword}"`).toBe(keyword.trim().toLowerCase())
+            expect(keyword).not.toBe("")
+         }
+      }
+   })
+
    /// The header nav's top level is one item per non-empty group, so its
    /// width is bounded by the number of groups rather than by the number
    /// of tools. That is the whole point of the change — the previous flat

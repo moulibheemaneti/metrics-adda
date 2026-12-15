@@ -71,6 +71,18 @@ export default defineNuxtConfig({
                tagPosition: "head",
                tagPriority: "critical",
             },
+            {
+               // Marks <html> before first paint when the visitor has any
+               // starred or recent tools, so the home page can lay out its
+               // "Your tools" row before hydration fills it in rather than
+               // pushing the page down afterwards. See `components/YourTools.vue`.
+               // Reads the keys defined in `utils/yourTools.ts`.
+               // `useYourTools` removes a key when its list empties, so the
+               // key being there at all is the whole test.
+               innerHTML: "(function(){try{if(localStorage.getItem(\"ma-starred\")||localStorage.getItem(\"ma-recent\"))document.documentElement.setAttribute(\"data-your-tools\",\"\")}catch(e){}})()",
+               tagPosition: "head",
+               tagPriority: "critical",
+            },
          ],
       },
    },

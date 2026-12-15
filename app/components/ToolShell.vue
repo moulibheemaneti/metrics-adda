@@ -1,9 +1,12 @@
 <template>
    <main class="page stack stack--loose">
       <header class="page-header">
-         <h1 class="page-header__title">
-            {{ copy.heading }}
-         </h1>
+         <div class="tool-shell__title-row">
+            <h1 class="page-header__title">
+               {{ copy.heading }}
+            </h1>
+            <ToolStar v-if="tool" :tool="tool" variant="page" />
+         </div>
          <p class="page-header__lede">
             {{ copy.lede }}
          </p>
@@ -66,6 +69,15 @@ const props = defineProps<{
 }>()
 
 const copy = computed(() => COPY.tools[props.toolKey])
+const tool = computed(() => TOOLS.find((entry) => entry.slug === props.slug))
+
+const { recordVisit } = useYourTools()
+
+// After mount, so the server never writes to storage it doesn't have, and
+// the visit counts only once the page has actually been shown.
+onMounted(() => {
+   if (tool.value) recordVisit(tool.value.slug)
+})
 const faq = computed(() => COPY.faq[props.toolKey])
 const others = computed(() => relatedTools(props.slug))
 
@@ -92,6 +104,16 @@ const hub = computed(() => {
 @use "../assets/scss/abstracts" as *;
 
 .tool-shell {
+   /// The star beside the heading, dropping under it when the two don't fit
+   /// on one line — a long heading on a phone.
+   &__title-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-2xs) var(--space-sm);
+   }
+
    &__hub-link {
       color: var(--accent);
       font-size: px-to-rem(15);

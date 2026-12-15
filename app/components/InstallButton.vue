@@ -22,8 +22,8 @@
 ///
 /// The footer rather than the header for two reasons. The topbar's
 /// single-row width is measured to the pixel in `layouts/default.vue`
-/// (brand + toggle + nav = 946px, hence `$single-row: 60rem`), and a fifth
-/// item would push that breakpoint up for everyone — including the Safari
+/// (brand + nav + search + toggle = 1320px, hence `$single-row: 83rem`),
+/// and another item would push that breakpoint up for everyone — including the Safari
 /// and Firefox visitors who can never install anything. And an element
 /// that appears mid-session cannot shift layout down here: it takes a
 /// wrapped line at the end of the last block on the page, so the document
