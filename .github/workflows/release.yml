@@ -39,6 +39,10 @@ jobs:
            uses: actions/setup-node@v6
            with:
               node-version: lts/*
+              # Without this, setup-node settles for the newest LTS already in
+              # the runner's tool cache (26.13.1 when this was written) instead
+              # of the newest LTS released (26.15.0).
+              check-latest: true
 
          - name: Restore dependencies cache
            id: cache
