@@ -58,7 +58,10 @@ types is sent anywhere.
 ### Finding a tool again
 
 - **Search** — the magnifier in the header, or Ctrl+K / ⌘K anywhere, or `/`
-  when the focus isn't in a text field. Matches names, taglines, categories
+  when the focus isn't in a text field. On a screen with a mouse the button
+  shows the shortcut for its keyboard — ⌘K on a Mac, Ctrl K elsewhere —
+  picked before first paint from a `data-platform` the head script sets.
+  Windows+K is not offered: Windows keeps Windows-key shortcuts for itself. Matches names, taglines, categories
   and keywords (`app/utils/toolSearch.ts`). An accelerator on top of the nav,
   not a replacement: the options navigate from script, so the nav's links
   stay the only ones a crawler follows.
@@ -239,14 +242,17 @@ quiet and in the footer rather than a banner of our own:
   Google's intrusive-interstitial treatment was introduced for, and organic
   search is this site's entire acquisition channel. Not a trade worth making.
 - **It cannot be in the header.** The topbar's single-row width is measured
-  to the pixel in `layouts/default.vue` (`$single-row: 85.5rem` comes from
-  brand + nav + search + toggle = 1360px). Another item would push that
+  to the pixel in `layouts/default.vue` (`$single-row: 88rem` comes from
+  brand + nav + search + toggle = 1402px). Another item would push that
   breakpoint up for everyone — including the Safari and Firefox visitors who can never
   install anything.
 - **It cannot shift layout.** It appears mid-session, and CLS ≤ 0.1 is an
-  error-level CI gate. It takes a wrapped line at the end of the footer, so
-  the document grows downward with nothing beneath it to displace. Measured
-  at exactly 0 shift.
+  error-level CI gate. It sits on its own row above the copyright line, and
+  that row is held open from first paint at the button's 44px height — but
+  only where an install can be offered at all: a head script in
+  `nuxt.config.ts` marks `<html data-can-install>` in Chromium, in a browser
+  tab. Safari and Firefox get no empty row. Measured at exactly 0 shift with
+  the footer in view, desktop and phone.
 
 It is Chromium-only by nature — Safari has never implemented the event and
 iOS install is manual via Share → Add to Home Screen, so on those browsers

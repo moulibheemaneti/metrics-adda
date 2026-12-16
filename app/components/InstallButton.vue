@@ -22,12 +22,13 @@
 ///
 /// The footer rather than the header for two reasons. The topbar's
 /// single-row width is measured to the pixel in `layouts/default.vue`
-/// (brand + nav + search + toggle = 1360px, hence `$single-row: 85.5rem`),
-/// and another item would push that breakpoint up for everyone — including the Safari
-/// and Firefox visitors who can never install anything. And an element
-/// that appears mid-session cannot shift layout down here: it takes a
-/// wrapped line at the end of the last block on the page, so the document
-/// grows downward into nothing. In the header it would move the nav.
+/// (brand + nav + search + toggle = 1402px, hence `$single-row: 88rem`),
+/// and another item would push that breakpoint up for everyone — including
+/// the Safari and Firefox visitors who can never install anything. And an
+/// element that appears mid-session needs a place where arriving moves
+/// nothing: the footer holds a row open for it, above the copyright line,
+/// in exactly the browsers that can offer an install (see `SiteFooter.vue`).
+/// In the header it would move the nav.
 ///
 /// Deliberately not a banner, a toast or an interstitial of our own.
 /// App-install interstitials are what Google's intrusive-interstitial

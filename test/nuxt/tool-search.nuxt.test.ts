@@ -48,6 +48,20 @@ const weight = (() => {
 })()
 
 describe("ToolSearch", () => {
+   /// Both labels go out in the HTML; the head script's `data-platform`,
+   /// set before first paint, decides in CSS which one shows. Rendering one
+   /// from script instead would mismatch the server's HTML on a Mac.
+   it("carries both shortcut labels, hidden from assistive technology", async() => {
+      const search = await mountSearch()
+      const keys = search.get(".tool-search__keys")
+
+      expect(keys.attributes("aria-hidden")).toBe("true")
+      expect(keys.get(".tool-search__key--mac").text()).toBe(COPY.search.keys.mac)
+      expect(keys.get(".tool-search__key--other").text()).toBe(COPY.search.keys.other)
+      // aria-keyshortcuts is what a screen reader gets, for every platform.
+      expect(search.get(".tool-search__trigger").attributes("aria-keyshortcuts")).toBe("Control+K Meta+K /")
+   })
+
    it("renders only the button until it is opened", async() => {
       const search = await mountSearch()
 
