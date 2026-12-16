@@ -43,11 +43,11 @@
 /// row.
 ///
 /// Measured, not guessed: the narrowest viewport at which the nav's items
-/// fit beside the rest in Chromium is 1360px. Brand 163px, search 40px,
-/// toggle 214px, three 24px gaps and two 32px gutters are 553px of
-/// overhead; the nav's four categories and three standalone tools measure
-/// 807px. 85.5rem leaves a few pixels for fonts that render wider
-/// elsewhere. Re-measure when the nav gains an item — below this the nav
+/// fit beside the rest in Chromium is 1402px. Brand 163px, search 82px
+/// (with its "Ctrl K" badge, the wider of its two), toggle 214px, three
+/// 24px gaps and two 32px gutters are 595px of overhead; the nav's four
+/// categories and three standalone tools measure 807px. 88rem leaves a
+/// few pixels for fonts that render wider elsewhere. Re-measure when the nav gains an item — below this the nav
 /// moves to a row of its own, which is the safe side to err on. Measure
 /// the items' span, not where the page starts scrolling: the nav can run
 /// into the controls beside it well before it reaches the screen's edge.
@@ -64,7 +64,7 @@
 /// down rather than go up: the nav's width is now bounded by the number of
 /// categories, which changes about once a year, instead of by the number
 /// of tools, which is the thing that grows.
-$single-row: 85.5rem;
+$single-row: 88rem;
 
 /// Below this the nav and the theme control live in the sheet behind the
 /// hamburger instead of in the header.

@@ -1040,9 +1040,18 @@ export const COPY = {
    /// the placeholder cannot fall behind as tools land.
    search: {
       open: "Search tools",
-      /// The trigger's tooltip — the only place a mouse user learns the
-      /// shortcuts exist.
+      /// The trigger's tooltip. It lists every shortcut, since it is the same
+      /// text for everyone; `keys` is the one the badge shows for this
+      /// keyboard.
       title: "Search tools (Ctrl+K, ⌘K or /)",
+      /// The badge in the header's search button, on screens with a mouse.
+      /// A Mac shows ⌘K; everything else shows Ctrl K. Windows+K is not an
+      /// option for Windows: the system keeps every Windows-key shortcut for
+      /// itself (that one opens Cast), so a web page never sees it.
+      keys: {
+         mac: "⌘K",
+         other: "Ctrl K",
+      },
       label: "Search tools",
       placeholder: "Search {count} tools",
       close: "Close search",

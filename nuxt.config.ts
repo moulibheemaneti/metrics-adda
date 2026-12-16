@@ -83,6 +83,29 @@ export default defineNuxtConfig({
                tagPosition: "head",
                tagPriority: "critical",
             },
+            {
+               // Two facts about the browser that change what is drawn, set
+               // before first paint for the same reason as the two above: the
+               // server cannot know them, and learning them after hydration
+               // would redraw the page in front of the reader.
+               //
+               // - `data-platform="mac"` picks the ⌘K badge over Ctrl K on the
+               //   header's search button (`components/ToolSearch.vue`).
+               //   `userAgentData` where the browser has it, the older
+               //   `navigator.platform` where it does not; an iPad counts, as
+               //   one with a keyboard takes ⌘ shortcuts too. Case-blind on
+               //   purpose: Chromium says "macOS", Safari and Firefox
+               //   "MacIntel", and a case-sensitive /Mac/ misses the first.
+               // - `data-can-install` holds a row open in the footer for the
+               //   install button (`components/SiteFooter.vue`), which can
+               //   only appear once the browser offers an install, seconds
+               //   after load. Only where an offer can ever come: a browser
+               //   that has the event at all (Chromium), in an ordinary tab
+               //   rather than the installed app.
+               innerHTML: "(function(){try{var d=document.documentElement,n=navigator,p=(n.userAgentData&&n.userAgentData.platform)||n.platform||\"\";if(/mac|iphone|ipad|ipod/i.test(p))d.setAttribute(\"data-platform\",\"mac\");if(\"onbeforeinstallprompt\"in window&&matchMedia(\"(display-mode: browser)\").matches)d.setAttribute(\"data-can-install\",\"\")}catch(e){}})()",
+               tagPosition: "head",
+               tagPriority: "critical",
+            },
          ],
       },
    },

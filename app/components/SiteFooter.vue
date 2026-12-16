@@ -1,5 +1,17 @@
 <template>
    <footer class="site-footer">
+      <!-- First, on a row of its own above the copyright line.
+
+           The button appears only once the browser offers an install,
+           seconds after load, and arriving here it would push the copyright
+           line and the links down in front of the reader. So the row is held
+           open from first paint wherever an offer can come at all, which the
+           head script in `nuxt.config.ts` marks as `data-can-install`. Safari
+           and Firefox never get one, and there the row is not drawn, so they
+           see no gap. -->
+      <div class="site-footer__install">
+         <InstallButton />
+      </div>
       <p class="site-footer__line">
          © {{ year }} {{ COPY.site.name }}. {{ COPY.footer.rights }}
       </p>
@@ -19,16 +31,6 @@
             {{ COPY.footer.privacy }}
          </NuxtLink>
       </nav>
-      <!-- Last, and on a line of its own — see the note in the component.
-           It appears only once the browser offers an install, so it has to
-           be somewhere that arriving late moves nothing, and the end of the
-           final block on the page is that place.
-
-           No wrapper element: when the button does not render, Vue leaves a
-           comment node, which is not a flex item and so costs no gap. A
-           wrapper would hold an empty line open on every browser that
-           cannot install. -->
-      <InstallButton class="site-footer__install" />
    </footer>
 </template>
 
@@ -40,6 +42,13 @@ const year = new Date().getFullYear()
 </script>
 
 <style scoped lang="scss">
+@use "../assets/scss/abstracts" as *;
+
+/// The install button's height: the `.button` class's `min-block-size`, its
+/// 44px touch target, in `components/_button.scss`. Keep the two in step,
+/// or the copyright line moves when the button arrives.
+$install-height: px-to-rem(44);
+
 .site-footer {
    display: flex;
    flex-wrap: wrap;
@@ -61,14 +70,24 @@ const year = new Date().getFullYear()
       }
    }
 
-   /// Forces the install button onto a wrapped line of its own, so that
-   /// appearing mid-session lengthens the page instead of pushing the
-   /// copyright line and the links sideways. Nothing follows the footer, so
-   /// growing downward shifts no layout at all — which is the only reason
-   /// an element that arrives after first paint is safe against the CLS
-   /// budget the build fails over.
+   /// A row of its own, at the install button's height, held open before
+   /// the button arrives so that nothing moves when it does — the CLS
+   /// budget the build fails over counts the copyright line moving down.
+   ///
+   /// Where a browser could offer an install but never does — an app that
+   /// is already installed, opened in a tab — the row stays empty, and
+   /// reads as a little more space above the copyright line. `:has` is the
+   /// backstop the other way: should the button ever render without the
+   /// flag, it is shown rather than hidden.
    &__install {
+      display: none;
       flex-basis: 100%;
+      min-block-size: $install-height;
+
+      :root[data-can-install] &,
+      &:has(.install-button) {
+         display: block;
+      }
    }
 }
 </style>

@@ -10,6 +10,17 @@
          @click="open"
       >
          <SearchIcon />
+         <!-- Both labels are in the server's HTML, and the `data-platform`
+              that the head script in `nuxt.config.ts` sets before first
+              paint picks one. Deciding in script after hydration would
+              render one label on the server and swap it on a Mac, which is
+              a hydration mismatch and a button that changes width in view.
+              Hidden from assistive technology: aria-keyshortcuts already
+              says it, for every platform. -->
+         <span class="tool-search__keys" aria-hidden="true">
+            <kbd class="tool-search__key tool-search__key--mac">{{ COPY.search.keys.mac }}</kbd>
+            <kbd class="tool-search__key tool-search__key--other">{{ COPY.search.keys.other }}</kbd>
+         </span>
       </button>
 
       <dialog
@@ -296,6 +307,19 @@ watch(() => route.path, close)
          block-size: px-to-rem(32);
       }
 
+      /// With a mouse there is usually a keyboard, so the button shows its
+      /// shortcut and grows to fit it. Only from `$compact`: below it the
+      /// button shares a phone's row with the brand and the hamburger, and
+      /// there is no room. `$single-row` in `layouts/default.vue` is measured
+      /// with this badge in, at its wider "Ctrl K".
+      @media (width >= 55rem) and (pointer: fine) {
+         display: inline-flex;
+         gap: var(--space-2xs);
+         align-items: center;
+         inline-size: auto;
+         padding-inline: var(--space-2xs) var(--space-3xs);
+      }
+
       &:hover {
          background-color: var(--surface-sunken);
          color: var(--ink);
@@ -304,6 +328,39 @@ watch(() => route.path, close)
       &:focus-visible {
          outline: 2px solid var(--accent);
          outline-offset: 2px;
+      }
+   }
+
+   &__keys {
+      display: none;
+
+      @media (width >= 55rem) and (pointer: fine) {
+         display: inline-flex;
+      }
+   }
+
+   /// The same key style as the hint row inside the dialog.
+   &__key {
+      padding: 0 var(--space-3xs);
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-sm);
+      background-color: var(--surface-raised);
+      color: var(--muted);
+      font-family: inherit;
+      font-size: px-to-rem(12);
+      line-height: 1.5;
+      white-space: nowrap;
+
+      &--mac {
+         display: none;
+      }
+
+      :root[data-platform="mac"] &--mac {
+         display: inline;
+      }
+
+      :root[data-platform="mac"] &--other {
+         display: none;
       }
    }
 

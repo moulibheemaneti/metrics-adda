@@ -194,3 +194,20 @@ Lighthouse gate. So:
 - **Recent is recorded on mount of a tool page**, including a visit that lasts
   a second. If the row fills with tools people bounced off, a dwell threshold is
   the obvious refinement.
+
+---
+
+## Since
+
+- **The search button shows its shortcut.** On a screen with a mouse, from
+  `$compact` up, a badge beside the magnifier reads ⌘K on a Mac and Ctrl K
+  elsewhere. Both labels are in the server's HTML; a head script sets
+  `data-platform="mac"` before first paint and CSS picks one, so nothing is
+  swapped after hydration. Its test has to be case-blind: Chromium reports
+  "macOS", Safari and Firefox "MacIntel", and a first `/Mac/` missed Chrome on
+  a Mac. Windows+K was considered and dropped — Windows keeps Windows-key
+  shortcuts for itself, so a page never receives it. The badge makes the
+  button 82px wide, so `$single-row` is re-measured at 1402px: 88rem.
+- **The install button moved above the copyright line.** Its row is held open
+  at the button's 44px from first paint where an install can be offered
+  (`data-can-install`: Chromium, in a tab), so its late arrival moves nothing.
