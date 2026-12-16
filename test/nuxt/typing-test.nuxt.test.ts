@@ -25,7 +25,23 @@ const SETTINGS_KEYS = [
    "ma-typing-punctuation",
 ]
 
+/// Every panel is unmounted after its test. One left mounted keeps its clock:
+/// a run started on real timers ticks on into later tests, and once one of
+/// them fakes `Date.now()` 30 seconds ahead it finishes there and stores its
+/// own best into the shared `useState`, beating the run that test is scoring.
+const mounted: VueWrapper[] = []
+
+const mountPanel = async(): Promise<VueWrapper> => {
+   const panel = await mountSuspended(TypingTestPanel)
+
+   mounted.push(panel)
+
+   return panel
+}
+
 afterEach(() => {
+   for (const panel of mounted.splice(0)) panel.unmount()
+
    localStorage.removeItem(BEST_KEY)
    localStorage.removeItem(SHORT_BEST_KEY)
 
@@ -67,14 +83,14 @@ const typeActiveWord = async(panel: VueWrapper): Promise<string> => {
 
 describe("TypingTestPanel — before the clock starts", () => {
    it("shows the full length and no result", async() => {
-      const panel = await mountSuspended(TypingTestPanel)
+      const panel = await mountPanel()
 
       expect(clock(panel)).toBe("30s")
       expect(panel.find(".typing__results").exists()).toBe(false)
    })
 
    it("deals a stream and puts the caret in the first word", async() => {
-      const panel = await mountSuspended(TypingTestPanel)
+      const panel = await mountPanel()
 
       expect(panel.findAll(".typing__word").length).toBeGreaterThan(0)
       expect(activeIndex(panel)).toBe(0)
@@ -82,7 +98,7 @@ describe("TypingTestPanel — before the clock starts", () => {
    })
 
    it("is not started by a stray space", async() => {
-      const panel = await mountSuspended(TypingTestPanel)
+      const panel = await mountPanel()
 
       vi.useFakeTimers()
 
@@ -96,7 +112,7 @@ describe("TypingTestPanel — before the clock starts", () => {
    })
 
    it("starts the clock on the first real keystroke", async() => {
-      const panel = await mountSuspended(TypingTestPanel)
+      const panel = await mountPanel()
 
       vi.useFakeTimers()
 
@@ -109,7 +125,7 @@ describe("TypingTestPanel — before the clock starts", () => {
 
 describe("TypingTestPanel — typing", () => {
    it("grades a wrong character against the word it was aimed at", async() => {
-      const panel = await mountSuspended(TypingTestPanel)
+      const panel = await mountPanel()
       const word = activeWord(panel)
       // A character the first letter definitely is not.
       const wrong = word.startsWith("z") ? "q" : "z"
@@ -125,7 +141,7 @@ describe("TypingTestPanel — typing", () => {
    })
 
    it("marks a matching character correct", async() => {
-      const panel = await mountSuspended(TypingTestPanel)
+      const panel = await mountPanel()
       const word = activeWord(panel)
 
       await type(panel, word[0] as string)
@@ -135,7 +151,7 @@ describe("TypingTestPanel — typing", () => {
    })
 
    it("advances to the next word on space", async() => {
-      const panel = await mountSuspended(TypingTestPanel)
+      const panel = await mountPanel()
 
       await typeActiveWord(panel)
 
@@ -143,7 +159,7 @@ describe("TypingTestPanel — typing", () => {
    })
 
    it("banks a wrong word rather than blocking the space bar", async() => {
-      const panel = await mountSuspended(TypingTestPanel)
+      const panel = await mountPanel()
 
       await type(panel, "zzz ")
 
@@ -153,7 +169,7 @@ describe("TypingTestPanel — typing", () => {
    })
 
    it("keeps a submitted word graded once the caret has left it", async() => {
-      const panel = await mountSuspended(TypingTestPanel)
+      const panel = await mountPanel()
 
       await type(panel, "zzz ")
 
@@ -163,7 +179,7 @@ describe("TypingTestPanel — typing", () => {
    })
 
    it("shows an overshoot's surplus characters", async() => {
-      const panel = await mountSuspended(TypingTestPanel)
+      const panel = await mountPanel()
       const word = activeWord(panel)
 
       await type(panel, `${word}xx`)
@@ -172,7 +188,7 @@ describe("TypingTestPanel — typing", () => {
    })
 
    it("empties the field at a word boundary, so backspace cannot reopen it", async() => {
-      const panel = await mountSuspended(TypingTestPanel)
+      const panel = await mountPanel()
 
       await typeActiveWord(panel)
 
@@ -182,7 +198,7 @@ describe("TypingTestPanel — typing", () => {
    })
 
    it("banks every word in a multi-word burst", async() => {
-      const panel = await mountSuspended(TypingTestPanel)
+      const panel = await mountPanel()
       const words = panel.findAll(".typing__word").slice(0, 3)
          .map((word) => word.text().replace(/\s+/gu, ""))
 
@@ -207,7 +223,7 @@ describe("TypingTestPanel — finishing", () => {
    }
 
    it("swaps the words for a result when the clock runs out", async() => {
-      const panel = await mountSuspended(TypingTestPanel)
+      const panel = await mountPanel()
 
       await runOut(panel)
 
@@ -217,7 +233,7 @@ describe("TypingTestPanel — finishing", () => {
    })
 
    it("reports a speed and an accuracy", async() => {
-      const panel = await mountSuspended(TypingTestPanel)
+      const panel = await mountPanel()
 
       await runOut(panel)
 
@@ -229,7 +245,7 @@ describe("TypingTestPanel — finishing", () => {
    })
 
    it("announces the outcome for a screen reader", async() => {
-      const panel = await mountSuspended(TypingTestPanel)
+      const panel = await mountPanel()
 
       await runOut(panel)
 
@@ -241,7 +257,7 @@ describe("TypingTestPanel — finishing", () => {
    })
 
    it("stores a personal best for the length that was run", async() => {
-      const panel = await mountSuspended(TypingTestPanel)
+      const panel = await mountPanel()
 
       await runOut(panel)
 
@@ -252,7 +268,7 @@ describe("TypingTestPanel — finishing", () => {
    it("does not flag a record when the stored best still stands", async() => {
       localStorage.setItem(BEST_KEY, "200")
 
-      const panel = await mountSuspended(TypingTestPanel)
+      const panel = await mountPanel()
 
       await runOut(panel)
 
@@ -263,7 +279,7 @@ describe("TypingTestPanel — finishing", () => {
    it("discards a stored best from beyond the plausible range", async() => {
       localStorage.setItem(BEST_KEY, "9000")
 
-      const panel = await mountSuspended(TypingTestPanel)
+      const panel = await mountPanel()
 
       // Clamping to 400 would have preserved a score nobody typed; falling
       // back makes it plain the value was not honoured.
@@ -273,7 +289,7 @@ describe("TypingTestPanel — finishing", () => {
    it("adopts a plausible best stored before it mounted", async() => {
       localStorage.setItem(BEST_KEY, "77")
 
-      const panel = await mountSuspended(TypingTestPanel)
+      const panel = await mountPanel()
 
       expect(panel.find(".typing__hud-item--best").text()).toContain("77")
    })
@@ -281,7 +297,7 @@ describe("TypingTestPanel — finishing", () => {
 
 describe("TypingTestPanel — restarting", () => {
    it("puts the clock and the caret back on a restart", async() => {
-      const panel = await mountSuspended(TypingTestPanel)
+      const panel = await mountPanel()
 
       vi.useFakeTimers()
 
@@ -298,7 +314,7 @@ describe("TypingTestPanel — restarting", () => {
    })
 
    it("changes the length and resets the run with it", async() => {
-      const panel = await mountSuspended(TypingTestPanel)
+      const panel = await mountPanel()
 
       vi.useFakeTimers()
 
@@ -316,7 +332,7 @@ describe("TypingTestPanel — restarting", () => {
    it("keeps each length's best apart from the others", async() => {
       localStorage.setItem(BEST_KEY, "120")
 
-      const panel = await mountSuspended(TypingTestPanel)
+      const panel = await mountPanel()
 
       await panel.findAll(".typing__pills--duration .typing__pill-input")[0]?.setValue(true)
 
@@ -341,7 +357,7 @@ describe("TypingTestPanel — the words on screen", () => {
    /// — the reader watches the line rewrite itself while they type.
 
    it("keeps every word it dealt after a restart", async() => {
-      const panel = await mountSuspended(TypingTestPanel)
+      const panel = await mountPanel()
 
       await typeActiveWord(panel)
       await typeActiveWord(panel)
@@ -360,7 +376,7 @@ describe("TypingTestPanel — the words on screen", () => {
    })
 
    it("grades against the word the reader can actually see", async() => {
-      const panel = await mountSuspended(TypingTestPanel)
+      const panel = await mountPanel()
 
       vi.useFakeTimers()
 
@@ -380,7 +396,7 @@ describe("TypingTestPanel — the words on screen", () => {
    })
 
    it("keeps every word it dealt when a setting changes", async() => {
-      const panel = await mountSuspended(TypingTestPanel)
+      const panel = await mountPanel()
 
       await typeActiveWord(panel)
       await panel.find(".typing__select").setValue("programming")
@@ -405,7 +421,7 @@ describe("TypingTestPanel — preferences", () => {
          .includes("typing__pill--active") ?? false
 
    it("draws from the chosen topic's vocabulary", async() => {
-      const panel = await mountSuspended(TypingTestPanel)
+      const panel = await mountPanel()
 
       await panel.find(".typing__select").setValue("programming")
 
@@ -417,7 +433,7 @@ describe("TypingTestPanel — preferences", () => {
    })
 
    it("deals only long words on hard", async() => {
-      const panel = await mountSuspended(TypingTestPanel)
+      const panel = await mountPanel()
 
       await pill(panel, "difficulty", 2).setValue(true)
 
@@ -433,7 +449,7 @@ describe("TypingTestPanel — preferences", () => {
    })
 
    it("deals only short words on easy", async() => {
-      const panel = await mountSuspended(TypingTestPanel)
+      const panel = await mountPanel()
 
       await pill(panel, "difficulty", 0).setValue(true)
 
@@ -443,7 +459,7 @@ describe("TypingTestPanel — preferences", () => {
    })
 
    it("leaves the stream plain when nothing is mixed in", async() => {
-      const panel = await mountSuspended(TypingTestPanel)
+      const panel = await mountPanel()
 
       for (const word of dealtWords(panel)) {
          expect(word, `${word} is not plain lowercase`).toMatch(/^[a-z]+$/u)
@@ -451,7 +467,7 @@ describe("TypingTestPanel — preferences", () => {
    })
 
    it("punctuates the stream when asked", async() => {
-      const panel = await mountSuspended(TypingTestPanel)
+      const panel = await mountPanel()
 
       await pill(panel, "mix", 1).setValue(true)
 
@@ -459,7 +475,7 @@ describe("TypingTestPanel — preferences", () => {
    })
 
    it("drops numbers into the stream when asked", async() => {
-      const panel = await mountSuspended(TypingTestPanel)
+      const panel = await mountPanel()
 
       await pill(panel, "mix", 0).setValue(true)
 
@@ -467,7 +483,7 @@ describe("TypingTestPanel — preferences", () => {
    })
 
    it("turns both mixes on with hard, and lets them be turned back off", async() => {
-      const panel = await mountSuspended(TypingTestPanel)
+      const panel = await mountPanel()
 
       await pill(panel, "difficulty", 2).setValue(true)
 
@@ -483,7 +499,7 @@ describe("TypingTestPanel — preferences", () => {
    })
 
    it("restarts the run when a setting changes", async() => {
-      const panel = await mountSuspended(TypingTestPanel)
+      const panel = await mountPanel()
 
       vi.useFakeTimers()
 
@@ -501,7 +517,7 @@ describe("TypingTestPanel — preferences", () => {
    })
 
    it("stores a change for the next visit", async() => {
-      const panel = await mountSuspended(TypingTestPanel)
+      const panel = await mountPanel()
 
       await panel.find(".typing__select").setValue("science")
       await pill(panel, "mix", 0).setValue(true)
@@ -513,7 +529,7 @@ describe("TypingTestPanel — preferences", () => {
    it("stores the default as the absence of a key", async() => {
       localStorage.setItem("ma-typing-topic", "science")
 
-      const panel = await mountSuspended(TypingTestPanel)
+      const panel = await mountPanel()
 
       await panel.find(".typing__select").setValue("common")
 
@@ -526,7 +542,7 @@ describe("TypingTestPanel — preferences", () => {
       localStorage.setItem("ma-typing-topic", "business")
       localStorage.setItem("ma-typing-difficulty", "easy")
 
-      const panel = await mountSuspended(TypingTestPanel)
+      const panel = await mountPanel()
       const bank = new Set(WORD_BANKS.business)
 
       expect((panel.find(".typing__select").element as HTMLSelectElement).value).toBe("business")
@@ -543,7 +559,7 @@ describe("TypingTestPanel — preferences", () => {
    it("ignores a stored value it does not offer", async() => {
       localStorage.setItem("ma-typing-topic", "klingon")
 
-      const panel = await mountSuspended(TypingTestPanel)
+      const panel = await mountPanel()
 
       expect((panel.find(".typing__select").element as HTMLSelectElement).value).toBe("common")
    })
