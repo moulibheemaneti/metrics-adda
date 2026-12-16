@@ -3,6 +3,16 @@
 All notable changes to this project will be documented here.
 Format based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [1.25.0](https://github.com/moulibheemaneti/metrics-adda/compare/v1.24.0...v1.25.0) (2026-12-16)
+
+### ✨ Features
+
+* **tools:** add tool search, stars and recently used tools ([7b90e72](https://github.com/moulibheemaneti/metrics-adda/commit/7b90e7227b6193d3403d3c1fd21a52c492e33a01))
+
+### 🐛 Bug Fixes
+
+* **layout:** keep the header nav inside its row at every width ([563fcaa](https://github.com/moulibheemaneti/metrics-adda/commit/563fcaafb224ec64282ca81889805b42eee7a285))
+
 ## [1.24.0](https://github.com/moulibheemaneti/metrics-adda/compare/v1.23.1...v1.24.0) (2026-11-16)
 
 ### ✨ Features
