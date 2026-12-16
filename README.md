@@ -48,10 +48,26 @@ and structured data.
 
 Adding a tool means three things: an entry in `app/utils/tools.ts`, a copy block
 in `app/utils/copy.ts`, and a page in `app/pages/`. `test/unit/tools.test.ts`
-fails if those drift apart.
+fails if those drift apart. The copy block's `keywords` are what the search
+finds it by besides its name — words people type, like `lbs` or `checksum`,
+never shown on the page.
 
 All conversion, counting and generation runs client-side — nothing a visitor
 types is sent anywhere.
+
+### Finding a tool again
+
+- **Search** — the magnifier in the header, or Ctrl+K / ⌘K anywhere, or `/`
+  when the focus isn't in a text field. Matches names, taglines, categories
+  and keywords (`app/utils/toolSearch.ts`). An accelerator on top of the nav,
+  not a replacement: the options navigate from script, so the nav's links
+  stay the only ones a crawler follows.
+- **Your tools** — a star on every card and tool page, plus the last few tools
+  opened, listed on the home page. Kept in `localStorage` as comma-separated
+  slugs under `ma-starred` and `ma-recent`, and nowhere else. The row is
+  reserved before first paint by a head script in `nuxt.config.ts`, the same
+  way the theme is, so it never pushes the page down — see
+  `app/components/YourTools.vue`.
 
 ---
 
@@ -223,9 +239,9 @@ quiet and in the footer rather than a banner of our own:
   Google's intrusive-interstitial treatment was introduced for, and organic
   search is this site's entire acquisition channel. Not a trade worth making.
 - **It cannot be in the header.** The topbar's single-row width is measured
-  to the pixel in `layouts/default.vue` (`$single-row: 60rem` comes from
-  brand + toggle + nav = 946px). A fifth item would push that breakpoint up
-  for everyone — including the Safari and Firefox visitors who can never
+  to the pixel in `layouts/default.vue` (`$single-row: 85.5rem` comes from
+  brand + nav + search + toggle = 1360px). Another item would push that
+  breakpoint up for everyone — including the Safari and Firefox visitors who can never
   install anything.
 - **It cannot shift layout.** It appears mid-session, and CLS ≤ 0.1 is an
   error-level CI gate. It takes a wrapped line at the end of the footer, so

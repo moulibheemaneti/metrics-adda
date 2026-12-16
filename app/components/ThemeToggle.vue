@@ -96,7 +96,7 @@ onMounted(sync)
    // Below this the control is only ever rendered inside the menu sheet
    // (see `layouts/default.vue`), which is reached by touch — so the rows
    // get the taller padding a finger needs.
-   @media (width < 40rem) {
+   @media (width < 55rem) {
       &__option {
          padding-block: px-to-rem(7);
       }

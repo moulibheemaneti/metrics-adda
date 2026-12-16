@@ -175,6 +175,12 @@ still the shape to avoid; two that share a structure is not.
   `app/layouts/default.vue`, where the three-across header starts — the six
   groups need 650px of track and get 466px, so **the nav already scrolls
   horizontally there today**. At 1280px it fits, with about 160px spare.
+  *(Since corrected: by the time search was added the nav also held three
+  standalone tools and measured 807px, and it overlapped the theme control up
+  to 1296px rather than scrolling. `$single-row` is now 85.5rem, measured with
+  the search button, and `$compact` 55rem, so the nav only takes a second row
+  where that row fits it — see
+  [`plans/tool-search-and-favourites.md`](plans/tool-search-and-favourites.md).)*
   Two things follow. First, a seventh group makes an existing problem worse
   rather than introducing a new one, so the cap is not the clean gate it
   looks like. Second, the widest items are not groups at all: the
@@ -527,13 +533,11 @@ Recorded so the reasons survive.
 - **India-specific tools** — GST calculator, EMI/loan calculator, land-area
   units (gaj, cent, guntha, bigha, ground). High intent, but a second pass after
   the generic set is in.
-- **Platform UX** — Ctrl+K tool search, favourites. The grouped
-  nav took the urgency out of search: it was being considered as a *fix* for
-  the overflowing row, which was the wrong job for it. Search is an
-  accelerator for someone who already knows the tool's name, and it adds no
-  crawlable links — it belongs on top of a browsable nav, not instead of one.
-  Worth building when the tool count makes scanning a dropdown slow, which is
-  not yet.
+- **Platform UX** — **all shipped now.** Ctrl+K tool search and favourites
+  came back in at 22 tools, built as this entry said they should be: search is
+  an accelerator on top of the browsable nav, not instead of it, and adds no
+  crawlable links. Starred and recently used tools are listed on the home page.
+  See [`plans/tool-search-and-favourites.md`](plans/tool-search-and-favourites.md).
 
   **PWA/offline shipped** — see the PWA section in the README. It came out of
   this group early because it was the cheap half: the tools already run in the

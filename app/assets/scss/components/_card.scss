@@ -35,6 +35,28 @@
 
 /// Tool cards on the hub. The whole card is a link, so the focus ring goes
 /// on the anchor itself rather than on an inner element.
+///
+/// The frame holds the link and the star laid over its corner. Hover is the
+/// frame's, not the link's: the star sits on top of the link, so pointing
+/// at it would otherwise un-hover the card and drop it back down beneath
+/// the star mid-gesture.
+
+.tool-card-frame {
+   position: relative;
+   block-size: 100%;
+   transition: transform var(--duration) var(--ease);
+
+   &:hover {
+      transform: translateY(-3px);
+   }
+
+   // Lined up with the name's first line, inside the card's padding.
+   &__star {
+      position: absolute;
+      inset-block-start: calc(var(--space-md) - #{px-to-rem(6)});
+      inset-inline-end: calc(var(--space-md) - #{px-to-rem(8)});
+   }
+}
 
 .tool-card {
    position: relative;
@@ -50,8 +72,7 @@
    overflow: hidden;
    transition:
       border-color var(--duration) var(--ease),
-      box-shadow var(--duration) var(--ease),
-      transform var(--duration) var(--ease);
+      box-shadow var(--duration) var(--ease);
 
    // A brand-gradient hairline along the top edge, revealed on hover.
    // Drawn as a pseudo-element rather than a border so it can animate
@@ -67,13 +88,12 @@
       transition: opacity var(--duration) var(--ease);
    }
 
-   &:hover {
+   .tool-card-frame:hover & {
       border-color: var(--line-strong);
       box-shadow: var(--shadow-lg);
-      transform: translateY(-3px);
    }
 
-   &:hover::before {
+   .tool-card-frame:hover &::before {
       opacity: 1;
    }
 
@@ -86,6 +106,9 @@
    // title, and a flex row would strand it vertically centred beside two
    // lines of text instead.
    &__name {
+      // Room for the star in the corner, so a long name wraps short of it
+      // rather than running underneath.
+      padding-inline-end: px-to-rem(28);
       color: var(--ink);
       font-family: var(--font-display);
       font-size: px-to-rem(17);
@@ -109,7 +132,7 @@
       transition: transform var(--duration) var(--ease);
    }
 
-   &:hover &__arrow {
+   .tool-card-frame:hover &__arrow {
       transform: translateX(3px);
    }
 }

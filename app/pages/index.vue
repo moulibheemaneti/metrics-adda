@@ -13,6 +13,11 @@
          </p>
       </section>
 
+      <!-- Starred and recent tools, for a returning visitor; nothing at
+           all for a first visit. Above the categories because it is the
+           shortcut past them. -->
+      <YourTools />
+
       <!-- Anchor links, not tabs. A tab bar would show one category at a
            time, which is the same thing a hub page does except without a
            URL: no page to rank, no sitemap entry, and ten of eighteen

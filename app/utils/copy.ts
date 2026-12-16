@@ -93,6 +93,17 @@ export interface ToolCopy {
    heading: string
    /** The paragraph under the heading. */
    lede: string
+   /**
+    * Extra words the header's tool search matches, beyond the name and
+    * tagline. Never displayed.
+    *
+    * For what someone types when they don't know the tool's name: an
+    * abbreviation ("lbs"), a synonym ("guid"), or the thing they are trying
+    * to do ("checksum"). Only what the tool actually does — "md5" is not
+    * here, because finding the hash generator for it would be a dead end.
+    * Lowercase; `test/unit/tools.test.ts` holds the list to that.
+    */
+   keywords: string[]
 }
 
 /**
@@ -352,132 +363,154 @@ const TOOL_COPY: Record<ToolKey, ToolCopy> = {
       tagline: "kg, lb, oz, g, stone and tonnes",
       heading: "Weight converter",
       lede: "Convert between metric and imperial weights. Type a value and every other unit updates as you go.",
+      keywords: ["kilograms", "kilo", "pounds", "lbs", "ounces", "grams", "milligrams", "stones", "tons", "mass", "kg to lb", "lb to kg"],
    },
    heightConverter: {
       name: "Height Converter",
       tagline: "cm, m, feet and inches",
       heading: "Height converter",
       lede: "Convert a height between centimetres and feet and inches — enter it either way round.",
+      keywords: ["feet", "foot", "ft", "inches", "centimetres", "centimeters", "metres", "meters", "length", "how tall", "cm to feet"],
    },
    temperatureConverter: {
       name: "Temperature Converter",
       tagline: "Celsius, Fahrenheit and kelvin",
       heading: "Temperature converter",
       lede: "Convert between Celsius, Fahrenheit and kelvin. Type a value and read every scale at once.",
+      keywords: ["celsius", "fahrenheit", "centigrade", "degrees", "c to f", "f to c", "weather"],
    },
    speedConverter: {
       name: "Speed Converter",
       tagline: "km/h, mph, m/s, ft/s and knots",
       heading: "Speed converter",
       lede: "Convert between metric, imperial and nautical speeds. Type a value and every other unit updates as you go.",
+      keywords: ["kmh", "kph", "miles per hour", "metres per second", "knots", "velocity", "pace"],
    },
    volumeConverter: {
       name: "Volume Converter",
       tagline: "Litres, millilitres, gallons, pints and cups",
       heading: "Volume converter",
       lede: "Convert between metric, US and imperial volumes. US and imperial units are listed separately, because a pint is not the same size in both.",
+      keywords: ["liters", "litres", "milliliters", "millilitres", "gallons", "pints", "cups", "fluid ounces", "fl oz", "capacity"],
    },
    areaConverter: {
       name: "Area Converter",
       tagline: "m², sq ft, acres, hectares and sq miles",
       heading: "Area converter",
       lede: "Convert between metric and imperial areas, from square millimetres to square miles. Type a value and every other unit updates as you go.",
+      keywords: ["square feet", "sq ft", "square metres", "square meters", "acres", "hectares", "land", "plot"],
    },
    timeConverter: {
       name: "Time Converter",
       tagline: "Milliseconds, seconds, minutes, hours and days",
       heading: "Time converter",
       lede: "Convert between milliseconds, seconds, minutes, hours, days, weeks and years. Type a value and read every unit at once.",
+      keywords: ["seconds", "minutes", "hours", "days", "weeks", "years", "milliseconds", "duration"],
    },
    dataStorageConverter: {
       name: "Data Storage Converter",
       tagline: "Bytes, KB, MB, GB, TB and KiB, MiB, GiB, TiB",
       heading: "Data storage converter",
       lede: "Convert between decimal and binary storage units. They are listed separately because a kilobyte is 1,000 bytes and a kibibyte is 1,024.",
+      keywords: ["kilobytes", "megabytes", "gigabytes", "terabytes", "kibibytes", "mebibytes", "gibibytes", "bits", "file size", "mb to gb"],
    },
    percentageCalculator: {
       name: "Percentage Calculator",
       tagline: "Percent of, percent change, increase and decrease",
       heading: "Percentage calculator",
       lede: "Four percentage questions in one panel: what a percentage of a number comes to, what percentage one number is of another, the change between two values, and a value with a percentage added or taken off. Pick the question and the two numbers stay where they are.",
+      keywords: ["percent", "percentage change", "percent increase", "percent decrease", "discount", "markup"],
    },
    ageCalculator: {
       name: "Age Calculator",
       tagline: "Years, months, days and your next birthday",
       heading: "Age calculator",
       lede: "Enter a date of birth and read the age in years, months and days — along with the same span counted in weeks and days, the weekday it started on, and how long until the next birthday. Measure to today, or to any other date.",
+      keywords: ["birthday", "date of birth", "dob", "how old", "years old", "date difference"],
    },
    wordCounter: {
       name: "Word Counter",
       tagline: "Words, characters, sentences and reading time",
       heading: "Word and character counter",
       lede: "Paste or type your text to count words, characters, sentences, paragraphs and lines. Your text never leaves your browser.",
+      keywords: ["character count", "characters", "letters", "sentences", "paragraphs", "reading time", "speaking time", "essay"],
    },
    caseConverter: {
       name: "Case Converter",
       tagline: "UPPER, lower, Title, camelCase and snake_case",
       heading: "Case converter",
       lede: "Paste text and read it back in ten cases at once. Copy any one of them with a single click.",
+      keywords: ["uppercase", "lowercase", "title case", "sentence case", "camel case", "snake case", "kebab case", "capitalise", "capitalize"],
    },
    base64Encoder: {
       name: "Base64 Encoder",
       tagline: "Encode and decode base64, Unicode included",
       heading: "Base64 encoder and decoder",
       lede: "Paste text to encode it as base64, or paste base64 to read it back. Text is encoded as UTF-8, so accents and emoji survive the trip — and the URL-safe alphabet is one checkbox away.",
+      keywords: ["encode", "decode", "b64", "url safe", "utf-8"],
    },
    bmiCalculator: {
       name: "BMI Calculator",
       tagline: "Body mass index, body fat and daily energy",
       heading: "BMI calculator",
       lede: "Enter your height and weight in metric or imperial units. You get your BMI, the category it falls in, and the weight range that would put you in the healthy band. Switch to advanced for body fat, lean mass and the calories your body burns.",
+      keywords: ["body mass index", "overweight", "obesity", "healthy weight", "body fat", "calories", "bmr", "tdee"],
    },
    urlEncoder: {
       name: "URL Encoder",
       tagline: "Percent-encode and decode, safely either way",
       heading: "URL encoder and decoder",
       lede: "Paste text to percent-encode it, or an encoded string to read it back. Choose whether you are encoding one value or a whole URL — the difference decides whether the slashes and question marks survive, and it is the thing most tools get wrong for you.",
+      keywords: ["percent encoding", "urlencode", "url decode", "uri", "escape", "query string"],
    },
    typingTest: {
       name: "Typing Speed Test",
       tagline: "Words per minute, accuracy and your best",
       heading: "Typing speed test",
       lede: "Type the words as they appear and see your speed in words per minute. Pick a length, a topic and a difficulty, mix in numbers and punctuation if you want them, and the clock starts with your first keystroke.",
+      keywords: ["wpm", "words per minute", "typing", "keyboard", "accuracy", "typing practice"],
    },
    loremIpsumGenerator: {
       name: "Lorem Ipsum Generator",
       tagline: "Placeholder text by paragraph, sentence, word or character",
       heading: "Lorem ipsum generator",
       lede: "Generate placeholder text for a layout or a mockup. Pick paragraphs, sentences, words or characters, choose how many, and copy the result in one click.",
+      keywords: ["placeholder", "dummy text", "filler text", "lipsum", "sample text"],
    },
    uuidGenerator: {
       name: "UUID Generator",
       tagline: "Random version 4 UUIDs, up to 100 at once",
       heading: "UUID generator",
       lede: "Generate random version 4 UUIDs. Choose how many you need and how they are formatted. They are produced by your browser's cryptographic random number generator and never sent anywhere.",
+      keywords: ["guid", "uuid v4", "unique id", "random id", "identifier"],
    },
    hashGenerator: {
       name: "Hash Generator",
       tagline: "SHA-256, SHA-1, SHA-384 and SHA-512 at once",
       heading: "Hash generator",
       lede: "Paste text and read all four SHA digests of it at once, in hex or base64. Paste a published checksum underneath and the page will tell you which algorithm it matches. Everything is computed by your browser and sent nowhere.",
+      keywords: ["sha256", "sha-256", "sha1", "sha-1", "sha384", "sha512", "checksum", "digest", "verify download"],
    },
    qrCodeGenerator: {
       name: "QR Code Generator",
       tagline: "Links and text as a QR code, with your logo if you like",
       heading: "QR code generator",
       lede: "Type or paste a link or any text and the QR code redraws as you go. Add your logo to the middle if you like, then download a PNG for a document or a message, or an SVG for print. It is all drawn by your browser, so neither your text nor your logo is sent anywhere.",
+      keywords: ["qr", "qr code", "scan", "link to qr", "logo"],
    },
    passwordGenerator: {
       name: "Password Generator",
       tagline: "Strong random passwords, generated locally",
       heading: "Password generator",
       lede: "Generate a strong random password. Everything happens in your browser — nothing is sent to a server or stored anywhere.",
+      keywords: ["password", "random password", "strong password", "secure password", "entropy"],
    },
    decibelMeter: {
       name: "Decibel Meter",
       tagline: "Live sound level from your microphone, in dB",
       heading: "Decibel meter",
       lede: "Measure how loud it is where you are, live, in decibels. Press Start, allow the microphone, and read the level now, the quietest, average and loudest moments, the last minute as a graph, and the pitches the sound is made of. It is measured in this tab and never recorded.",
+      keywords: ["db", "sound level", "noise", "noise meter", "loudness", "microphone", "spl"],
    },
 }
 
@@ -1003,6 +1036,53 @@ export const COPY = {
          audio: "Audio",
       } satisfies Record<ToolGroup, string>,
    },
+   /// The header's tool search. `{count}` is the registry's real size, so
+   /// the placeholder cannot fall behind as tools land.
+   search: {
+      open: "Search tools",
+      /// The trigger's tooltip — the only place a mouse user learns the
+      /// shortcuts exist.
+      title: "Search tools (Ctrl+K, ⌘K or /)",
+      label: "Search tools",
+      placeholder: "Search {count} tools",
+      close: "Close search",
+      results: "Matching tools",
+      empty: "No tool matches “{query}”.",
+      ask: {
+         before: "Need one that isn't here? ",
+         label: "Ask for it",
+         to: "/contact",
+      },
+      /// Read out as the list changes, through a polite live region.
+      status: {
+         none: "No matching tools",
+         one: "1 matching tool",
+         many: "{count} matching tools",
+      },
+      hint: {
+         move: "to move",
+         open: "to open",
+         close: "to close",
+      },
+   },
+   /// Starred and recently used tools. Kept in this browser alone, which is
+   /// why the lede says so: a list that follows you around is the first
+   /// thing a careful visitor wonders about.
+   yourTools: {
+      heading: "Your tools",
+      lede: "Starred first, then the ones you opened last. Kept in this browser only.",
+      label: "Your tools",
+      starred: "Starred",
+      recent: "Recently used",
+      clearRecent: "Clear recent",
+      /// The star button. Its accessible name stays fixed and `aria-pressed`
+      /// carries the state, so "{name}" is what tells a screen-reader user
+      /// which tool a card's star belongs to.
+      star: "Star",
+      starTool: "Star {name}",
+      starTitle: "Star to keep it under Your tools on the home page",
+      unstarTitle: "Remove from Your tools",
+   },
    /// One block per group, rendered as a labelled section on the home page.
    ///
    /// The home page used to be a single grid of every tool, which scanned
@@ -1169,14 +1249,14 @@ export const COPY = {
    privacy: {
       heading: "Privacy policy",
       lede: "Metrics Adda is a set of small browser tools. The short version: what you type into them stays on your device, and the only data anyone collects here is anonymous traffic measurement.",
-      updated: "Last updated 24 September 2026",
+      updated: "Last updated 15 December 2026",
       sections: [
          {
             heading: "What the tools do with your input",
             body: [
                "Nothing leaves your browser. Every converter, the word counter, the typing speed test and the password generator run entirely in client-side JavaScript. The values you type are never sent to a server, never written to a database, and never logged — the pages keep working with the network disconnected.",
                "The decibel meter is the one tool that uses your microphone, and it asks first: nothing is heard until you press Start and allow access. The sound is measured as it arrives, inside the tab, and then discarded — it is never recorded, stored or sent anywhere, and the microphone is released when you press Stop or leave the page.",
-               "What you type is never stored between visits. Four preferences are, all of them in your browser's own local storage: your light or dark theme choice, so the site does not flash the wrong colours on your next visit; the reading and speaking speeds you set on the word counter; your best score on the typing speed test; and the calibration you set on the decibel meter. None of them leaves your device, and clearing your site data removes them.",
+               "What you type is never stored between visits. A few things are, all of them in your browser's own local storage: your light or dark theme choice, so the site does not flash the wrong colours on your next visit; the reading and speaking speeds you set on the word counter; your best score on the typing speed test; the calibration you set on the decibel meter; and the tools you star and the last few you opened, so the home page can list them under Your tools. None of them leaves your device, and clearing your site data removes them — the recently used list also has its own Clear button.",
             ],
          },
          // PARKED with `<AdSlot />` — restore both together.

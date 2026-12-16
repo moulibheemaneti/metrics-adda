@@ -136,13 +136,13 @@ const overflow = computed(() => {
 .tool-group {
    /// The chip row jumps here, and the header is sticky, so an untreated
    /// anchor lands with the heading underneath it. Measured rather than
-   /// guessed: the topbar is 57px at every width except between 40rem and
-   /// 60rem, where the nav takes a second row and it becomes 88px. The
+   /// guessed: the topbar is 57px at every width except between 55rem and
+   /// 85.5rem, where the nav takes a second row and it becomes 88px. The
    /// breakpoints are `$compact` and `$single-row` in `layouts/default.vue`,
    /// written as literals here for the same reason `_card.scss` does.
    scroll-margin-block-start: calc(#{px-to-rem(57)} + var(--space-sm));
 
-   @media (width >= 40rem) and (width < 60rem) {
+   @media (width >= 55rem) and (width < 85.5rem) {
       scroll-margin-block-start: calc(#{px-to-rem(88)} + var(--space-sm));
    }
 

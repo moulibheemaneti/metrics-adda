@@ -3,6 +3,10 @@
       <header class="app-shell__topbar">
          <SiteBrand class="app-shell__brand" />
          <ToolNav class="app-shell__nav" />
+         <!-- At every width, beside the hamburger on a phone: inside the
+              sheet it would be two taps from anywhere, which defeats an
+              accelerator. One instance, so the shortcuts have one owner. -->
+         <ToolSearch class="app-shell__search" />
          <!-- The toggle's selected option comes from localStorage, which the
               server cannot see, so rendering it during SSR would hydrate
               wrong. The fallback reserves the identical footprint — without
@@ -35,11 +39,24 @@
 <style scoped lang="scss">
 @use "../assets/scss/abstracts" as *;
 
-/// The width at which brand, nav and toggle stop competing for one row.
+/// The width at which brand, nav, search and toggle stop competing for one
+/// row.
 ///
-/// Measured, not guessed. Brand 127px, toggle 216px, two 24px gaps and two
-/// 32px gutters come to 491px of overhead at every width; the nav's four
-/// category items measure 455px, so one row needs 946px.
+/// Measured, not guessed: the narrowest viewport at which the nav's items
+/// fit beside the rest in Chromium is 1360px. Brand 163px, search 40px,
+/// toggle 214px, three 24px gaps and two 32px gutters are 553px of
+/// overhead; the nav's four categories and three standalone tools measure
+/// 807px. 85.5rem leaves a few pixels for fonts that render wider
+/// elsewhere. Re-measure when the nav gains an item — below this the nav
+/// moves to a row of its own, which is the safe side to err on. Measure
+/// the items' span, not where the page starts scrolling: the nav can run
+/// into the controls beside it well before it reaches the screen's edge.
+///
+/// This was 60rem, from a time when the nav held only the four
+/// categories; the standalone tools pushed the real figure to 1296px
+/// without it moving, so between the two the nav ran under the theme
+/// control. It hid part of that by squeezing its chevrons to nothing —
+/// see `&__chevron` in `ToolNav.vue`.
 ///
 /// This was 78rem while the nav listed every tool by name, and by thirteen
 /// tools that row was 1940px of links — it overflowed at *every* viewport
@@ -47,13 +64,23 @@
 /// down rather than go up: the nav's width is now bounded by the number of
 /// categories, which changes about once a year, instead of by the number
 /// of tools, which is the thing that grows.
-$single-row: 60rem;
+$single-row: 85.5rem;
 
 /// Below this the nav and the theme control live in the sheet behind the
-/// hamburger instead of in the header: at 320px the brand, a hamburger
-/// and the toggle already come to more than the 288px available, and the
-/// nav needs a row to itself on top of that.
-$compact: 40rem;
+/// hamburger instead of in the header.
+///
+/// Measured like `$single-row`: the narrowest viewport at which the nav,
+/// on its own row, fits between the gutters is 871px — its 807px and two
+/// 32px gutters. 55rem leaves a few pixels for wider fonts.
+///
+/// This was 40rem, which only had the phone header in mind: at 320px the
+/// brand, a hamburger and the toggle already come to more than the 288px
+/// available. But from 640px the nav's second row was wider than its
+/// space — up to 798px the whole page scrolled sideways, and above that
+/// the nav ran into the gutter. The sheet is the place built for a nav
+/// that doesn't fit, so it now covers those widths too. Re-measure when
+/// the nav gains an item.
+$compact: 55rem;
 
 .app-shell {
    // Column shell so the footer is pushed to the bottom of short pages
@@ -82,10 +109,14 @@ $compact: 40rem;
       inset-block-start: 0;
       z-index: 10;
       display: grid;
-      grid-template-areas: "brand menu";
-      grid-template-columns: 1fr auto;
+      grid-template-areas: "brand search menu";
+      grid-template-columns: 1fr auto auto;
       align-items: center;
-      gap: var(--space-2xs) var(--space-md);
+      // Tighter across on a phone: brand 163px, two 40px buttons and two
+      // 24px gaps are 291px, and a 320px screen has 288px inside its
+      // gutters — the brand wrapped to two lines. The search and menu
+      // buttons are a pair of icons, so 12px apart reads as one group.
+      gap: var(--space-2xs) var(--space-xs);
       padding: var(--space-2xs) var(--page-gutter);
       border-block-end: 1px solid var(--line);
       // Translucent over scrolling content. `--surface-veil` carries the
@@ -97,13 +128,14 @@ $compact: 40rem;
 
       @media (width >= $compact) {
          grid-template-areas:
-            "brand toggle"
-            "nav   nav";
+            "brand search toggle"
+            "nav   nav    nav";
+         column-gap: var(--space-md);
       }
 
       @media (width >= $single-row) {
-         grid-template-areas: "brand nav toggle";
-         grid-template-columns: auto 1fr auto;
+         grid-template-areas: "brand nav search toggle";
+         grid-template-columns: auto 1fr auto auto;
          padding-block: var(--space-xs);
       }
    }
@@ -116,6 +148,10 @@ $compact: 40rem;
 
    &__brand {
       grid-area: brand;
+   }
+
+   &__search {
+      grid-area: search;
    }
 
    // The nav and the theme control are in the sheet at phone widths, so
