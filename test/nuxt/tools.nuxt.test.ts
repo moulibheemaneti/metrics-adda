@@ -1167,7 +1167,7 @@ describe("ToolNav", () => {
 describe("SiteMenu", () => {
    /// The same guarantee the header carries: the sheet is where every
    /// internal link lives at phone width, so a tool missing from it is a
-   /// tool with no route into it below 40rem.
+   /// tool with no route into it below 55rem (`$compact`).
    it("links to every registered tool", async() => {
       const menu = await mountSuspended(SiteMenu)
       const hrefs = menu.findAll("a").map((link) => link.attributes("href"))
@@ -1227,6 +1227,47 @@ describe("SiteMenu", () => {
       expect(names.length).toBeGreaterThan(1)
       expect(new Set(names).size).toBe(1)
       expect(names[0]).toBeTruthy()
+   })
+
+   /// From `$compact` up the layout hides the menu, sheet and all. A modal
+   /// left open inside a hidden element keeps the page inert and its scroll
+   /// locked with nothing on screen to close, so crossing the breakpoint
+   /// with the sheet open — a tablet turned to landscape — has to close it.
+   it("closes the sheet when the header takes over", async() => {
+      let onChange: ((event: { matches: boolean }) => void) | undefined
+      const matchMedia = vi.spyOn(window, "matchMedia").mockImplementation((query) => ({
+         matches: false,
+         media: query,
+         addEventListener: (_type: string, listener: (event: { matches: boolean }) => void) => {
+            onChange = listener
+         },
+         removeEventListener: vi.fn(),
+      }) as unknown as MediaQueryList)
+
+      try {
+         const menu = await mountSuspended(SiteMenu, { attachTo: document.body })
+         const sheet = menu.get("dialog").element
+
+         await menu.get(".site-menu__trigger").trigger("click")
+
+         expect(sheet.open).toBe(true)
+         expect(matchMedia).toHaveBeenCalledWith("(width >= 55rem)")
+
+         // Narrowing again is not a reason to close anything.
+         onChange?.({ matches: false })
+         expect(sheet.open).toBe(true)
+
+         onChange?.({ matches: true })
+
+         expect(sheet.open).toBe(false)
+         await vi.waitFor(() => expect(document.documentElement.style.overflow).toBe(""))
+
+         menu.unmount()
+      }
+      finally {
+         matchMedia.mockRestore()
+         document.documentElement.style.overflow = ""
+      }
    })
 
    /// A group of one is a link to that tool, exactly as in the header —

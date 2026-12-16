@@ -82,7 +82,8 @@
 </template>
 
 <script lang="ts" setup>
-/// The phone-width navigation: a hamburger opening a side sheet.
+/// The navigation below `$compact` (phones and portrait tablets): a
+/// hamburger opening a side sheet.
 ///
 /// Built on <dialog> rather than a div, which is what makes the focus
 /// trap, Escape to close, the inert page behind and the return of focus
@@ -150,7 +151,30 @@ watch(() => route.path, () => {
    openGroup.value = currentGroup.value
 })
 
-onBeforeUnmount(onClose)
+/// From `$compact` up the layout drops this component with `display: none`,
+/// sheet and all — 55rem, written as a literal here as `ToolGroupSection.vue`
+/// does, and in the same range syntax as the layout's query so the two
+/// agree in every browser. An open modal dialog inside a hidden element is
+/// still open: the page behind stays inert and its scroll stays locked,
+/// with nothing on screen to close. Turning a tablet to landscape with the
+/// sheet open did exactly that, so the sheet closes when the header takes
+/// over from it.
+const HEADER_TAKES_OVER = "(width >= 55rem)"
+let wide: MediaQueryList | undefined
+
+function closeWhenWide(event: MediaQueryListEvent) {
+   if (event.matches) close()
+}
+
+onMounted(() => {
+   wide = window.matchMedia(HEADER_TAKES_OVER)
+   wide.addEventListener("change", closeWhenWide)
+})
+
+onBeforeUnmount(() => {
+   wide?.removeEventListener("change", closeWhenWide)
+   onClose()
+})
 </script>
 
 <style scoped lang="scss">

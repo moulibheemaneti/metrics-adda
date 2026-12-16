@@ -112,15 +112,32 @@ Lighthouse gate. So:
 - **`$single-row` was already wrong, before search.** The comment measured the
   nav at 455px, from when it held only the four categories. The single-tool
   rule since put Password Generator, BMI Calculator and Decibel Meter in the
-  nav too, and it measures 767px — so on `main`, between 960px and 1256px, the
+  nav too, and it measures 807px — so on `main`, between 960px and 1296px, the
   nav ran under the theme control. With the search button the honest figure is
-  1320px; `$single-row` is now 83rem, and below it the nav takes its own row.
+  1360px; `$single-row` is now 85.5rem, and below it the nav takes its own row.
   This also corrects the roadmap's "the nav already scrolls horizontally at
   960px" — it overlapped rather than scrolled.
+- **The nav hid 40px of its own width.** Its chevrons were flex items free to
+  shrink, so when the row ran short all four squeezed to nothing and the nav
+  looked as if it fitted. The first measurements here were taken against that
+  squeezed 767px. The chevrons now never shrink, and both breakpoints are
+  measured against the real 807px.
+- **`$compact` was wrong as well.** At 40rem the nav moved to a second row from
+  640px, but that row only fits the nav from 871px. Up to 798px the page
+  scrolled sideways; above that the nav ran into the gutter. `$compact` is now
+  55rem: below 880px the hamburger sheet holds the nav and the theme control,
+  as it already did on phones.
+- **Widening past `$compact` with the sheet open froze the page.** The layout
+  hides the menu with `display: none` from `$compact` up, but a modal dialog
+  inside a hidden element stays open: the page behind stayed inert and its
+  scroll locked, with nothing on screen to close. On `main` that was a phone
+  turned to landscape; at 55rem it would have been a tablet. `SiteMenu.vue`
+  now closes the sheet when a `(width >= 55rem)` media query starts matching.
 - **A 40px search button made the header 8px taller** from `$compact` up, where
   the 32px theme control set the row height. That would have broken the
   measured `scroll-margin` in `ToolGroupSection.vue`. The button is 32px tall
-  from 40rem; header heights are back to `main`'s 57px and 87.5px.
+  from `$compact`, so the header is 57px on one row and 88px on two, as on
+  `main`; the scroll offsets follow the new breakpoints.
 - **At 320px the brand wrapped.** Brand 163px, two 40px buttons and two 24px
   gaps are 291px, against 288px inside the gutters. The phone row's column gap
   is now 12px; the search and menu buttons read as a pair.
@@ -142,8 +159,9 @@ Lighthouse gate. So:
 | `app/components/ToolCard.vue`, `assets/scss/components/_card.scss` | Card wrapped in a frame that holds the star beside the link |
 | `app/components/ToolShell.vue` | Star beside the heading; records the visit |
 | `app/pages/index.vue` | "Your tools" between the hero and the category chips |
-| `app/layouts/default.vue` | Search in the header grid; `$single-row` re-measured; phone gap |
-| `app/components/ToolGroupSection.vue` | Scroll offset breakpoint follows `$single-row` |
+| `app/layouts/default.vue` | Search in the header grid; `$single-row` and `$compact` re-measured; phone gap |
+| `app/components/ToolNav.vue` | Chevrons never shrink |
+| `app/components/ToolGroupSection.vue`, `ThemeToggle.vue`, `InstallButton.vue`, `SiteMenu.vue` | Breakpoints and notes follow the new figures |
 | `nuxt.config.ts` | Pre-paint `data-your-tools` script |
 | `test/unit/tool-search.test.ts`, `test/unit/your-tools.test.ts` | New |
 | `test/nuxt/tool-search.nuxt.test.ts`, `test/nuxt/your-tools.nuxt.test.ts` | New |
@@ -160,18 +178,19 @@ Lighthouse gate. So:
 - `bun run build`, `bun run pwa:verify`, `bun run seo:verify` — pass.
 - In Chromium against the built site: CLS 0 on a first visit and on a returning
   one (also with the CPU throttled 6×); no console errors, so no hydration
-  mismatch; header heights equal to `main`'s at every width; no sideways scroll
-  at 320px or from 799px up; Ctrl+K, `/`, the arrows, Enter and Escape behave;
-  light and dark; iPhone 13 emulation.
+  mismatch; Ctrl+K, `/`, the arrows, Enter and Escape behave; light and dark;
+  iPhone 13 emulation.
+- Header, swept a pixel at a time from 320px to 1440px: no sideways scroll and
+  no nav overflowing its box at any width, chevrons full size throughout, and
+  three bands — hamburger to 879px, two rows to 1367px, one row from 1368px —
+  each with the scroll offset that matches its height. The sheet at 768px
+  holds every tool link and the theme control; a dropdown on the second-row
+  nav opens in full.
 
 ---
 
 ## Open questions
 
-- **The nav row still overflows between 640px and 798px**, on `main` as
-  here — the second-row nav is wider than the screen and the page scrolls
-  sideways. Not this change's to fix, but it is now the last width at which the
-  header misbehaves.
 - **Recent is recorded on mount of a tool page**, including a visit that lasts
   a second. If the row fills with tools people bounced off, a dwell threshold is
   the obvious refinement.

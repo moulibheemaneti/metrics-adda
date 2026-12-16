@@ -239,8 +239,8 @@ quiet and in the footer rather than a banner of our own:
   Google's intrusive-interstitial treatment was introduced for, and organic
   search is this site's entire acquisition channel. Not a trade worth making.
 - **It cannot be in the header.** The topbar's single-row width is measured
-  to the pixel in `layouts/default.vue` (`$single-row: 83rem` comes from
-  brand + nav + search + toggle = 1320px). Another item would push that
+  to the pixel in `layouts/default.vue` (`$single-row: 85.5rem` comes from
+  brand + nav + search + toggle = 1360px). Another item would push that
   breakpoint up for everyone — including the Safari and Firefox visitors who can never
   install anything.
 - **It cannot shift layout.** It appears mid-session, and CLS ≤ 0.1 is an

@@ -176,9 +176,10 @@ still the shape to avoid; two that share a structure is not.
   groups need 650px of track and get 466px, so **the nav already scrolls
   horizontally there today**. At 1280px it fits, with about 160px spare.
   *(Since corrected: by the time search was added the nav also held three
-  standalone tools and measured 767px, and it overlapped the theme control up
-  to 1256px rather than scrolling. `$single-row` is now 83rem, measured with
-  the search button — see
+  standalone tools and measured 807px, and it overlapped the theme control up
+  to 1296px rather than scrolling. `$single-row` is now 85.5rem, measured with
+  the search button, and `$compact` 55rem, so the nav only takes a second row
+  where that row fits it — see
   [`plans/tool-search-and-favourites.md`](plans/tool-search-and-favourites.md).)*
   Two things follow. First, a seventh group makes an existing problem worse
   rather than introducing a new one, so the cap is not the clean gate it

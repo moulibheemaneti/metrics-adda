@@ -187,7 +187,13 @@ watch(() => route.path, () => {
       }
    }
 
+   /// Never shrinks. As a flex item it would, and when the row ran short it
+   /// was the chevrons that gave way — all four squeezed to nothing, 40px
+   /// in all — so the nav looked as if it fitted, and every measurement of
+   /// its width came out 40px short of the real thing.
    &__chevron {
+      flex-shrink: 0;
+
       .tool-nav__trigger[aria-expanded="true"] & {
          rotate: 180deg;
       }

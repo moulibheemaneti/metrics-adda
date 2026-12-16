@@ -292,7 +292,7 @@ watch(() => route.path, close)
       color: var(--ink-soft);
       cursor: pointer;
 
-      @media (width >= 40rem) {
+      @media (width >= 55rem) {
          block-size: px-to-rem(32);
       }
 
