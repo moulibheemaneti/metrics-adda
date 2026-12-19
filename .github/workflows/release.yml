@@ -36,7 +36,7 @@ jobs:
          # PATH. The runner's own Node lags behind (24.x), while semantic-release
          # 26 needs >= 26.13, so put the current LTS first on PATH.
          - name: Setup Node
-           uses: actions/setup-node@v6
+           uses: actions/setup-node@v7
            with:
               node-version: lts/*
               # Without this, setup-node settles for the newest LTS already in
